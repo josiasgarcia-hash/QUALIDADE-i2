@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Árvore de Decisões — Tratativa de Cancelamento | i2 Fibra</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f2f5;
+      padding: 28px;
+      color: #222;
+    }
+
+    .doc-page {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    /* ── Cabeçalho ── */
+    .doc-header {
+      display: grid;
+      grid-template-columns: 90px 1fr 200px;
+      border-bottom: 2px solid #333;
+    }
+    .doc-header-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      border-right: 1px solid #ccc;
+    }
+    .doc-header-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13pt;
+      font-weight: 700;
+      text-align: center;
+      padding: 10px 16px;
+    }
+    .doc-header-meta {
+      font-size: 8.5pt;
+      line-height: 1.8;
+      padding: 8px 10px;
+      border-left: 1px solid #ccc;
+    }
+    .doc-header-meta strong { font-weight: 600; }
+
+    /* ── Corpo ── */
+    .doc-body { padding: 24px 32px 28px; }
+
+    /* ── Seção de árvore ── */
+    .tree-section {
+      margin-bottom: 36px;
+    }
+    .tree-section + .tree-section {
+      border-top: 2px dashed #dce0e8;
+      padding-top: 32px;
+    }
+    .tree-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .tree-badge {
+      background: #1a4fa0;
+      color: #fff;
+      font-size: 9pt;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+    .tree-badge.tecnico       { background: #2E75B6; }
+    .tree-badge.financeiro    { background: #2E8B57; }
+    .tree-badge.concorrencia  { background: #7D3C98; }
+    .tree-badge.endereco      { background: #B7770D; }
+    .tree-badge.administrativo { background: #566573; }
+    .tree-title {
+      font-size: 12pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .tree-subtitle {
+      font-size: 9pt;
+      color: #666;
+      margin-bottom: 14px;
+      margin-top: -8px;
+      padding-left: 2px;
+    }
+
+    /* ── Diagrama ── */
+    .mermaid {
+      display: flex;
+      justify-content: center;
+      margin: 4px 0 6px;
+    }
+    .figure-caption {
+      font-size: 8pt;
+      font-style: italic;
+      text-align: right;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    /* ── Legenda global ── */
+    .legend-global {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 9pt;
+      color: #555;
+    }
+    .legend-box { width: 14px; height: 14px; border-radius: 3px; }
+
+    /* ── Rodapé ── */
+    .doc-footer {
+      border-top: 1px solid #bbb;
+      background: #fafafa;
+      display: grid;
+      grid-template-columns: 1fr 1fr 80px;
+      font-size: 8pt;
+      color: #444;
+    }
+    .doc-footer-cell {
+      padding: 4px 10px;
+      border-right: 1px solid #ccc;
+    }
+    .doc-footer-cell:last-child { border-right: none; text-align: right; }
+    .doc-footer-label { font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<div class="doc-page">
+
+  <!-- Cabeçalho FLX -->
+  <div class="doc-header">
+    <div class="doc-header-logo">
+      <svg width="80" height="77" viewBox="0 0 500 480" xmlns="http://www.w3.org/2000/svg">
+        <path d="M 80,18 C 40,18 18,38 18,80 L 18,400 C 18,442 40,462 80,462 C 108,462 128,448 148,428 L 478,264 C 498,253 498,227 478,216 L 148,52 C 128,32 108,18 80,18 Z" fill="#00B4A0"/>
+        <circle cx="110" cy="148" r="16" fill="white"/>
+        <rect x="100" y="172" width="20" height="110" rx="6" fill="white"/>
+        <text x="130" y="310" font-family="Arial, sans-serif" font-weight="700" font-size="160" fill="white">2</text>
+        <polygon points="260,322 292,304 260,286" fill="white"/>
+        <text x="298" y="302" font-family="Arial, sans-serif" font-weight="300" font-size="66" fill="white">fibra</text>
+      </svg>
+    </div>
+    <div class="doc-header-title">ÁRVORE DE DECISÕES — TRATATIVA DE CANCELAMENTO</div>
+    <div class="doc-header-meta">
+      <strong>Homologado em:</strong> —<br>
+      <strong>Revisão:</strong> 00<br>
+      <strong>Situação:</strong> Desenvolvimento<br>
+      <strong>Classificação:</strong> Uso Interno
+    </div>
+  </div>
+
+  <!-- Corpo -->
+  <div class="doc-body">
+
+    <!-- ═══════════════════════════════════════════
+         SEÇÃO 1 — ÁRVORE MESTRA
+    ════════════════════════════════════════════ -->
+    <div class="tree-section">
+      <div class="tree-header">
+        <span class="tree-badge">MESTRA</span>
+        <span class="tree-title">Árvore Mestra de Tratativa</span>
+      </div>
+      <p class="tree-subtitle">Ponto de entrada para qualquer solicitação de cancelamento — direciona para o fluxo específico conforme o motivo identificado.</p>
+
+      <div class="mermaid">
+flowchart TD
+    START([" Início "]):::terminal --> A["Cliente solicita\ncancelamento"]:::process
+    A --> B["Contato realizado\nIdentidade confirmada"]:::process
+    B --> C["Identificar Motivo\nPredominante"]:::process
+    C --> D{"Existe possibilidade\nreal de reversão?"}:::decision
+
+    D -->|"NÃO"| E1["Registrar justificativa"]:::process
+    E1 --> E2[" Prosseguir cancelamento "]:::neg
+
+    D -->|"SIM"| F["Aplicar fluxo\nconforme motivo"]:::process
+    F --> G1["Técnico"]:::motivo
+    F --> G2["Financeiro"]:::motivo
+    F --> G3["Administrativo"]:::motivo
+    F --> G4["Concorrência"]:::motivo
+
+    classDef terminal   fill:#F5C242,stroke:#C8961E,color:#333,font-weight:bold
+    classDef process    fill:#9DC3E6,stroke:#2E75B6,color:#1a2a5e
+    classDef decision   fill:#FFF0B3,stroke:#C8961E,color:#5a3e00
+    classDef neg        fill:#FFD4D4,stroke:#C0392B,color:#7b1d1d
+    classDef motivo     fill:#D6EAF8,stroke:#1a6896,color:#0a3050,font-style:italic
+      </div>
+      <p class="figure-caption">Figura 1. Árvore mestra — roteamento inicial conforme potencial de reversão e motivo predominante</p>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         SEÇÃO 2 — MOTIVO TÉCNICO
+    ════════════════════════════════════════════ -->
+    <div class="tree-section">
+      <div class="tree-header">
+        <span class="tree-badge tecnico">TÉCNICO</span>
+        <span class="tree-title">Árvore de Decisão — Motivo Técnico</span>
+      </div>
+      <p class="tree-subtitle">Lentidão · Instabilidade · Quedas de conexão · Falhas recorrentes · Velocidade abaixo do contratado</p>
+
+      <div class="mermaid">
+flowchart TD
+    A["🔧 Cliente relata problema técnico"]:::context --> B{"Possibilidade\nde reversão?"}:::decision
+
+    B -->|"NÃO"| C1["Registrar justificativa"]:::process
+    C1 --> C2[" Prosseguir cancelamento "]:::neg
+
+    B -->|"SIM"| D["Ofertar Visita Técnica"]:::process
+    D --> E{"Cliente aceita\na visita?"}:::decision
+
+    E -->|"NÃO"| F1["Registrar recusa\ne justificativa"]:::process
+    F1 --> F2[" Prosseguir cancelamento "]:::neg
+
+    E -->|"SIM"| G["Agendar e executar\nVisita Técnica"]:::process
+    G --> H["Acompanhar resolutiva"]:::process
+    H --> I{"Problema\nresolvido?"}:::decision
+
+    I -->|"SIM"| J[" Confirmar permanência "]:::pos
+    I -->|"NÃO"| K["Avaliar retenção\nou cancelamento"]:::process
+
+    classDef context    fill:#EBF5FB,stroke:#85C1E9,color:#1a2a5e,font-style:italic
+    classDef process    fill:#9DC3E6,stroke:#2E75B6,color:#1a2a5e
+    classDef decision   fill:#FFF0B3,stroke:#C8961E,color:#5a3e00
+    classDef neg        fill:#FFD4D4,stroke:#C0392B,color:#7b1d1d
+    classDef pos        fill:#D5F5E3,stroke:#28A745,color:#155724,font-weight:bold
+      </div>
+      <p class="figure-caption">Figura 2. Árvore de decisão para tratativa de motivo técnico</p>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         SEÇÃO 3 — MOTIVO FINANCEIRO
+    ════════════════════════════════════════════ -->
+    <div class="tree-section">
+      <div class="tree-header">
+        <span class="tree-badge financeiro">FINANCEIRO</span>
+        <span class="tree-title">Árvore de Decisão — Motivo Financeiro</span>
+      </div>
+      <p class="tree-subtitle">Plano caro · Dificuldade financeira · Contenção de gastos · Pouco uso · Inativo</p>
+
+      <div class="mermaid">
+flowchart TD
+    A["💰 Cliente relata motivo financeiro"]:::context --> B{"Possibilidade\nde reversão?"}:::decision
+
+    B -->|"NÃO"| CNEG[" Cancelamento "]:::neg
+
+    B -->|"SIM"| D["Analisar histórico"]:::process
+    D --> E{"Motivo é uma\ntaxa específica?"}:::decision
+
+    E -->|"SIM"| F{"Fidelidade com\n≤ 6 meses restantes?"}:::decision
+    F -->|"SIM"| G["⭐ Ofertar isenção da taxa\ncondicionada à renovação\nde fidelidade"]:::alert
+    G --> H{"Cliente aceita?"}:::decision
+    H -->|"SIM"| IPOS[" Reversão confirmada\nisenção + renovação "]:::pos
+    H -->|"NÃO"| SUP["Consultar Supervisor\nDefinir estratégia"]:::process
+    F -->|"NÃO"| SUP
+    E -->|"NÃO"| SUP
+
+    SUP --> K{"Existe plano\ninferior disponível?"}:::decision
+    K -->|"SIM"| L["Ofertar downgrade"]:::process
+    K -->|"NÃO"| M["Avaliar desconto\nautorizado pelo Supervisor"]:::process
+    L --> N{"Cliente aceita?"}:::decision
+    M --> N
+    N -->|"SIM"| OPOS[" Reversão confirmada "]:::pos
+    N -->|"NÃO"| PNEG[" Cancelamento "]:::neg
+
+    classDef context    fill:#EAFAF1,stroke:#82E0AA,color:#1a3a2e,font-style:italic
+    classDef process    fill:#9DC3E6,stroke:#2E75B6,color:#1a2a5e
+    classDef decision   fill:#FFF0B3,stroke:#C8961E,color:#5a3e00
+    classDef alert      fill:#FFF3CD,stroke:#F0A500,color:#5a3e00,font-weight:bold
+    classDef neg        fill:#FFD4D4,stroke:#C0392B,color:#7b1d1d
+    classDef pos        fill:#D5F5E3,stroke:#28A745,color:#155724,font-weight:bold
+      </div>
+      <p class="figure-caption">Figura 3. Árvore de decisão para tratativa de motivo financeiro</p>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         SEÇÃO 4 — CONCORRÊNCIA
+    ════════════════════════════════════════════ -->
+    <div class="tree-section">
+      <div class="tree-header">
+        <span class="tree-badge concorrencia">CONCORRÊNCIA</span>
+        <span class="tree-title">Árvore de Decisão — Mudança de Provedor</span>
+      </div>
+      <p class="tree-subtitle">Cliente quer trocar por outro provedor de internet</p>
+
+      <div class="mermaid">
+flowchart TD
+    A["🏢 Cliente quer trocar de provedor"]:::context --> B{"Possibilidade\nde reversão?"}:::decision
+
+    B -->|"NÃO"| C[" Cancelamento "]:::neg
+
+    B -->|"SIM"| D["Analisar histórico\nConsultar Supervisor"]:::process
+    D --> E{"Tem fidelidade /\nmulta vigente?"}:::decision
+
+    E -->|"SIM"| F["Calcular valor da multa\nApresentar ao cliente\n⚠ pode sair perdendo\nfinanceiramente"]:::alert
+    E -->|"NÃO"| G["Definir estratégia\nde retenção"]:::process
+
+    F --> H["Definir estratégia\n(multa como argumento de retenção)"]:::process
+    G --> H
+
+    H --> I["Executar tratativa\ncomparativo com concorrente"]:::process
+    I --> J{"Cliente aceita?"}:::decision
+
+    J -->|"SIM"| K[" Reversão confirmada "]:::pos
+    J -->|"NÃO"| L[" Cancelamento "]:::neg
+
+    classDef context    fill:#EBF5FB,stroke:#85C1E9,color:#1a2a5e,font-style:italic
+    classDef process    fill:#9DC3E6,stroke:#2E75B6,color:#1a2a5e
+    classDef decision   fill:#FFF0B3,stroke:#C8961E,color:#5a3e00
+    classDef alert      fill:#FFF3CD,stroke:#F0A500,color:#5a3e00,font-weight:bold
+    classDef neg        fill:#FFD4D4,stroke:#C0392B,color:#7b1d1d
+    classDef pos        fill:#D5F5E3,stroke:#28A745,color:#155724,font-weight:bold
+      </div>
+      <p class="figure-caption">Figura 4. Árvore de decisão para tratativa de mudança de provedor — multa contratual como argumento de retenção</p>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         SEÇÃO 5 — MUDANÇA DE ENDEREÇO
+    ════════════════════════════════════════════ -->
+    <div class="tree-section">
+      <div class="tree-header">
+        <span class="tree-badge endereco">ENDEREÇO</span>
+        <span class="tree-title">Árvore de Decisão — Mudança de Endereço</span>
+      </div>
+      <p class="tree-subtitle">Cliente está se mudando para outro endereço</p>
+
+      <div class="mermaid">
+flowchart TD
+    A["📦 Cliente está mudando de endereço"]:::context --> B{"Tem cobertura\nno novo endereço?"}:::decision
+
+    B -->|"SIM"| C["Agendar transferência\nde serviço"]:::process
+    C --> D[" Confirmar permanência "]:::pos
+
+    B -->|"NÃO"| E["Informar ausência\nde cobertura"]:::process
+    E --> F["Ofertar mudança\nde titularidade"]:::process
+    F --> G{"Cliente aceita\nmudar de titular?"}:::decision
+
+    G -->|"SIM"| H["Executar troca\nde titularidade"]:::process
+    H --> I[" Confirmar permanência\n(novo titular) "]:::pos
+
+    G -->|"NÃO"| J[" Cancelamento\n(sem cobertura) "]:::neg
+
+    classDef context    fill:#FEF9E7,stroke:#F4D03F,color:#4a3800,font-style:italic
+    classDef process    fill:#9DC3E6,stroke:#2E75B6,color:#1a2a5e
+    classDef decision   fill:#FFF0B3,stroke:#C8961E,color:#5a3e00
+    classDef neg        fill:#FFD4D4,stroke:#C0392B,color:#7b1d1d
+    classDef pos        fill:#D5F5E3,stroke:#28A745,color:#155724,font-weight:bold
+      </div>
+      <p class="figure-caption">Figura 5. Árvore de decisão para tratativa de mudança de endereço — cobertura ou transferência de titularidade</p>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         SEÇÃO 6 — MOTIVOS ADMINISTRATIVOS
+    ════════════════════════════════════════════ -->
+    <div class="tree-section">
+      <div class="tree-header">
+        <span class="tree-badge administrativo">ADMINISTRATIVO</span>
+        <span class="tree-title">Árvore de Decisão — Motivos Administrativos</span>
+      </div>
+      <p class="tree-subtitle">Falecimento · Fechamento de empresa · Art. 49 CDC · Cancelamento de cortesia · Demais situações</p>
+
+      <div class="mermaid">
+flowchart TD
+    A["📋 Motivo administrativo identificado"]:::context --> B{"Qual o tipo\ndo motivo?"}:::decision
+
+    B -->|"Falecimento"| C["Registrar ocorrência\nEncaminhar documentação"]:::process
+    C --> C2[" Cancelamento direto\n(sem retenção) "]:::neg
+
+    B -->|"Art. 49 CDC"| D[" Cancelamento direto\n(direito legal — 7 dias) "]:::neg
+
+    B -->|"Cancelamento\nde cortesia"| E["Executar procedimento\nde cancelamento de cortesia"]:::process
+    E --> E2[" Encerrar cortesia "]:::neg
+
+    B -->|"Demais situações\nadministrativas"| F["Identificar situação\nespecífica"]:::process
+    F --> F2["Executar procedimento\naplicável"]:::process
+
+    B -->|"Fechamento\nde empresa"| G["Verificar situação\ndo contrato"]:::process
+    G --> H["Ofertar conversão\npara plano residencial"]:::process
+    H --> I{"Cliente / responsável\naceita?"}:::decision
+
+    I -->|"SIM"| J[" Converter para\nplano residencial "]:::pos
+    I -->|"NÃO"| K[" Cancelamento "]:::neg
+
+    classDef context      fill:#F4ECF7,stroke:#BB8FCE,color:#4a1a6e,font-style:italic
+    classDef process      fill:#9DC3E6,stroke:#2E75B6,color:#1a2a5e
+    classDef decision     fill:#FFF0B3,stroke:#C8961E,color:#5a3e00
+    classDef neg          fill:#FFD4D4,stroke:#C0392B,color:#7b1d1d
+    classDef pos          fill:#D5F5E3,stroke:#28A745,color:#155724,font-weight:bold
+      </div>
+      <p class="figure-caption">Figura 6. Árvore de decisão para tratativa de motivos administrativos</p>
+    </div>
+
+    <!-- ── Legenda global ── -->
+    <div class="legend-global">
+      <div class="legend-item">
+        <div class="legend-box" style="background:#F5C242; border:1px solid #C8961E;"></div>
+        Início / Fim
+      </div>
+      <div class="legend-item">
+        <div class="legend-box" style="background:#9DC3E6; border:1px solid #2E75B6;"></div>
+        Etapa de processo
+      </div>
+      <div class="legend-item">
+        <div class="legend-box" style="background:#FFF0B3; border:1px solid #C8961E;"></div>
+        Ponto de decisão
+      </div>
+      <div class="legend-item">
+        <div class="legend-box" style="background:#FFD4D4; border:1px solid #C0392B;"></div>
+        Cancelamento
+      </div>
+      <div class="legend-item">
+        <div class="legend-box" style="background:#D5F5E3; border:1px solid #28A745;"></div>
+        Permanência / Reversão
+      </div>
+      <div class="legend-item">
+        <div class="legend-box" style="background:#D6EAF8; border:1px solid #1a6896;"></div>
+        Categoria de motivo
+      </div>
+      <div class="legend-item">
+        <div class="legend-box" style="background:#FFF3CD; border:1px solid #F0A500;"></div>
+        Alerta / atenção (ex: multa)
+      </div>
+    </div>
+
+  </div><!-- /doc-body -->
+
+  <!-- Rodapé -->
+  <div class="doc-footer">
+    <div class="doc-footer-cell"><span class="doc-footer-label">Área Responsável:</span> COMERCIAL</div>
+    <div class="doc-footer-cell"><span class="doc-footer-label">Padrão Documental:</span> i2.FLX.—.CAC</div>
+    <div class="doc-footer-cell"><span class="doc-footer-label">Pág.:</span> 1 de 1</div>
+  </div>
+
+</div><!-- /doc-page -->
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+      fontFamily: 'Segoe UI, Arial, sans-serif',
+      fontSize: '13px',
+      primaryColor: '#9DC3E6',
+      primaryTextColor: '#1a2a5e',
+      primaryBorderColor: '#2E75B6',
+      lineColor: '#555',
+      edgeLabelBackground: '#fff'
+    },
+    flowchart: { curve: 'linear', padding: 24, useMaxWidth: true }
+  });
+</script>
+</body>
+</html>
